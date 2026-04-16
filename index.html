@@ -16,9 +16,31 @@
     href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
     rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Smart Attendance" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
 </head>
 
 <body>
+  <!-- Bottom Mobile Navigation / Actions -->
+  <nav class="mobile-nav" id="mobile-nav">
+    <button class="nav-item" id="nav-generate" title="Generate Report">
+      <span class="nav-icon">📊</span>
+      <span class="nav-label">Generate</span>
+    </button>
+    <button class="nav-item" id="nav-clear" title="Clear Data">
+      <span class="nav-icon">🗑️</span>
+      <span class="nav-label">Clear</span>
+    </button>
+    <button class="nav-item" id="nav-copy" title="Copy Report">
+      <span class="nav-icon">📋</span>
+      <span class="nav-label">Copy</span>
+    </button>
+  </nav>
+
   <!-- Toast Container -->
   <div id="toast-container" class="toast-container"></div>
 
@@ -30,6 +52,10 @@
       </div>
       <div class="header-right">
         <span class="header-badge">Institutional Edition</span>
+        <button class="header-btn" id="btn-share-app" title="Share Application">
+          <span class="btn-icon">🔗</span>
+          <span class="btn-text">Share</span>
+        </button>
         <button class="theme-toggle" id="theme-toggle" title="Toggle Appearance" aria-label="Toggle dark mode">
           <span class="theme-icon" id="theme-icon"></span>
         </button>
@@ -219,6 +245,15 @@
   </main>
 
   <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then(reg => console.log('SW registered!', reg))
+          .catch(err => console.log('SW registration failed:', err));
+      });
+    }
+  </script>
 </body>
 
 </html>

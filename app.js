@@ -71,6 +71,14 @@
 
     // Toast
     toastContainer: $('#toast-container'),
+
+    // Header Actions
+    btnShareApp: $('#btn-share-app'),
+
+    // Mobile Nav
+    navGenerate: $('#nav-generate'),
+    navClear: $('#nav-clear'),
+    navCopy: $('#nav-copy'),
   };
 
   // ========== THEME ==========
@@ -472,24 +480,35 @@
       DOM.reportSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 200);
 
+    // Provide visual feedback for generation
+    DOM.btnGenerate.classList.add('btn-success');
+    setTimeout(() => DOM.btnGenerate.classList.remove('btn-success'), 1000);
+
     showToast('Report generated successfully');
   }
 
   // ========== COPY & DOWNLOAD ==========
-  function copyReport() {
-    const text = DOM.reportOutput.textContent;
+  function copyToClipboard(text, successMsg) {
     navigator.clipboard.writeText(text).then(() => {
-      showToast('Report copied to clipboard');
+      showToast(successMsg || 'Copied to clipboard');
     }).catch(() => {
       // Fallback
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      ta.remove();
-      showToast('Report copied to clipboard');
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast(successMsg || 'Copied to clipboard');
+      } catch (err) {
+        showToast('Failed to copy link', 'error');
+      }
     });
+  }
+
+  function copyReport() {
+    copyToClipboard(DOM.reportOutput.textContent, 'Report copied to clipboard');
   }
 
   function downloadTxt() {
@@ -642,6 +661,38 @@
     DOM.btnCopy.addEventListener('click', copyReport);
     DOM.btnDownloadTxt.addEventListener('click', downloadTxt);
     DOM.btnDownloadCsv.addEventListener('click', downloadCsv);
+
+    // Share App
+    DOM.btnShareApp.addEventListener('click', () => {
+      if (navigator.share) {
+        navigator.share({
+          title: 'Smart Attendance Generator',
+          text: 'Check out this professional attendance management tool!',
+          url: window.location.href,
+        }).catch(() => {
+          copyToClipboard(window.location.href, 'Link copied to clipboard');
+        });
+      } else {
+        copyToClipboard(window.location.href, 'Link copied to clipboard');
+      }
+    });
+
+    // Mobile Nav
+    DOM.navGenerate.addEventListener('click', () => {
+      if (DOM.tableSection.classList.contains('hidden')) {
+        showToast('Load students first', 'info');
+      } else {
+        generateReport();
+      }
+    });
+    DOM.navClear.addEventListener('click', resetAll);
+    DOM.navCopy.addEventListener('click', () => {
+      if (DOM.reportSection.classList.contains('hidden')) {
+        showToast('Generate report first', 'info');
+      } else {
+        copyReport();
+      }
+    });
 
     // Restore session
     restoreSession();

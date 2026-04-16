@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Attendance Generator | Academic Management Tool</title>
+  <meta name="description"
+    content="A professional attendance management tool for educational institutions. Generate clean, formatted reports for academic records." />
+  <meta name="keywords" content="attendance, academic, management, report, student" />
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='80' height='80' x='10' y='10' rx='10' fill='%232563eb'/><path d='M30 30h40M30 50h40M30 70h25' stroke='white' stroke-width='8' stroke-linecap='round'/></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Header -->
+  <header class="header" id="app-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <h1 class="header-title">Smart Attendance Generator</h1>
+      </div>
+      <div class="header-right">
+        <span class="header-badge">Institutional Edition</span>
+        <button class="theme-toggle" id="theme-toggle" title="Toggle Appearance" aria-label="Toggle dark mode">
+          <span class="theme-icon" id="theme-icon"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="main-container">
+    <!-- Input Section Card -->
+    <section class="card card-input" id="input-section">
+      <div class="card-header">
+        <h2 class="card-title">
+          Import Student Data
+        </h2>
+        <p class="card-subtitle">Upload a document or provide student details to begin</p>
+      </div>
+
+      <!-- Tabs -->
+      <div class="tabs" id="input-tabs">
+        <button class="tab active" data-tab="upload" id="tab-upload">
+          Upload Student List
+        </button>
+        <button class="tab" data-tab="paste" id="tab-paste">
+          Paste Student Data
+        </button>
+      </div>
+
+      <!-- Upload Tab Content -->
+      <div class="tab-content active" id="tab-content-upload">
+        <div class="drop-zone" id="drop-zone">
+          <div class="drop-zone-inner">
+            <p class="drop-zone-text">Drag and drop file here</p>
+            <p class="drop-zone-hint">or click to browse local files</p>
+            <p class="drop-zone-formats">Supported formats: .txt, .csv, .xlsx</p>
+          </div>
+          <input type="file" id="file-input" accept=".txt,.csv,.xlsx" hidden />
+        </div>
+        <div class="file-info hidden" id="file-info">
+          <span class="file-info-name" id="file-name"></span>
+          <button class="file-info-remove" id="file-remove" title="Remove file">Remove</button>
+        </div>
+      </div>
+
+      <!-- Paste Tab Content -->
+      <div class="tab-content" id="tab-content-paste">
+        <textarea class="text-input" id="text-input"
+          placeholder="Paste your student list here...&#10;&#10;Format: RegNo Name (one per line)&#10;Example:&#10;23ABC001 John Doe&#10;23ABC002 Jane Smith&#10;23ABC003 Bob Wilson"
+          rows="8"></textarea>
+      </div>
+
+      <button class="btn btn-primary btn-load" id="btn-load">
+        Process Student List
+      </button>
+    </section>
+
+    <!-- Student Table Section -->
+    <section class="card card-table hidden" id="table-section">
+      <div class="card-header">
+        <div class="card-header-top">
+          <h2 class="card-title">
+            Attendance Recording
+          </h2>
+          <span class="student-count-badge" id="student-count-badge">0 Students</span>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="search-wrapper">
+          <input type="text" class="search-input" id="search-input"
+            placeholder="Search Students..." />
+          <button class="search-clear hidden" id="search-clear">Reset Search</button>
+        </div>
+      </div>
+
+      <!-- Live Counters -->
+      <div class="counters" id="counters">
+        <div class="counter counter-present">
+          <span class="counter-dot dot-present"></span>
+          <span class="counter-label">Present</span>
+          <span class="counter-value" id="count-present">0</span>
+        </div>
+        <div class="counter counter-absent">
+          <span class="counter-dot dot-absent"></span>
+          <span class="counter-label">Absent</span>
+          <span class="counter-value" id="count-absent">0</span>
+        </div>
+        <div class="counter counter-od">
+          <span class="counter-dot dot-od"></span>
+          <span class="counter-label">OD</span>
+          <span class="counter-value" id="count-od">0</span>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="quick-actions">
+        <button class="btn btn-sm btn-success" id="btn-mark-all-present">
+          Mark All Present
+        </button>
+        <button class="btn btn-sm btn-danger" id="btn-mark-all-absent">
+          Mark All Absent
+        </button>
+        <button class="btn btn-sm btn-secondary" id="btn-clear-all">
+          Clear Statuses
+        </button>
+      </div>
+
+      <!-- Table (Desktop) -->
+      <div class="table-wrapper" id="table-wrapper">
+        <table class="student-table" id="student-table">
+          <thead>
+            <tr>
+              <th class="th-sno">#</th>
+              <th class="th-reg">Reg No</th>
+              <th class="th-name">Name</th>
+              <th class="th-status">Status</th>
+            </tr>
+          </thead>
+          <tbody id="table-body">
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Mobile Card View -->
+      <div class="mobile-cards" id="mobile-cards"></div>
+
+      <!-- Report Configuration -->
+      <div class="report-config">
+        <h3 class="config-title">
+          Report Parameters
+        </h3>
+        <div class="config-grid">
+          <div class="config-field">
+            <label class="config-label" for="report-date">Date</label>
+            <input type="date" class="config-input" id="report-date" />
+          </div>
+          <div class="config-field">
+            <label class="config-label" for="report-hour">Hour / Period</label>
+            <input type="text" class="config-input" id="report-hour" placeholder="e.g. Mentor hour, 3rd hour" />
+          </div>
+        </div>
+        <p class="config-od-hint" id="od-hint" style="display:none;">
+          Note: Individual OD timings can be specified for students marked as On-Duty.
+        </p>
+      </div>
+
+      <!-- Generate Report -->
+      <div class="generate-section">
+        <button class="btn btn-primary btn-generate" id="btn-generate">
+          Generate Report
+        </button>
+        <button class="btn btn-secondary" id="btn-reset">
+          Clear Data
+        </button>
+      </div>
+    </section>
+
+    <!-- Report Section -->
+    <section class="card card-report hidden" id="report-section">
+      <div class="card-header">
+        <h2 class="card-title">
+          Attendance Report
+        </h2>
+        <div class="report-actions">
+          <button class="btn btn-sm btn-primary" id="btn-copy">
+            Copy Report
+          </button>
+          <button class="btn btn-sm btn-secondary" id="btn-download-txt">
+            Download Text
+          </button>
+          <button class="btn btn-sm btn-secondary" id="btn-download-csv">
+            Export CSV
+          </button>
+        </div>
+      </div>
+      <pre class="report-output" id="report-output"></pre>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="footer-inner">
+        <p>Developed by Rajeswaran D</p>
+        <p>Academic Tools Division</p>
+        <p>Made for Class Representatives</p>
+        <p>&copy; 2026</p>
+      </div>
+    </footer>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+
+</html>
